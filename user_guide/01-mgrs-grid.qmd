@@ -14,10 +14,8 @@ warnings.filterwarnings("ignore")
 Reference System](https://en.wikipedia.org/wiki/Military_Grid_Reference_System) (MGRS). Each
 square is an [`odc.geo`](https://odc-geo.readthedocs.io/) `GeoBox` with a fixed CRS, affine
 transform and shape, so rasters resampled onto the same square at the same resolution line up
-pixel for pixel.
-
-A square's MGRS code and the resolution are enough to rebuild it. The grid is therefore a
-specification, not a dataset: nothing has to be stored or shared to reproduce it.
+pixel for pixel. A square's MGRS code and the resolution are enough to uniquely define and
+reproduce it.
 
 ```{python}
 #| code-fold: true

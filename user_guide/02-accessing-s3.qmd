@@ -118,8 +118,8 @@ custom = make_s3_upath(
 ## Treat these paths as sensitive
 
 Explicit `key`, `secret` and `token` values are stored in the `UPath`'s `storage_options`. Do
-not log, publish or serialize those options. A named profile keeps the credential values off
-the path.
+not log, publish or serialize those options. With a named profile, the path contains no
+credential values.
 :::
 
 ### Anonymous access

@@ -1,4 +1,5 @@
 AOIs
+COG(s|'s)?
 CRSs
 Ceph
 DEMs

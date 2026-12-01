@@ -87,7 +87,7 @@ dev = [
     "types-geopandas>=1.1",
     "types-requests>=2.33",
     # Exact pin, so the prose check reports the same alerts locally and in CI.
-    "vale==3.19.0.0",
+    "vale==3.28.1.0",
 ]
 # Documentation toolchain. `great-docs` renders the site via Quarto, pinned
 # exactly so local and CI builds render alike. The plotting stack is only needed
