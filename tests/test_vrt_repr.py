@@ -1016,7 +1016,7 @@ class TestInvalidModels:
         assert broken._repr_html_() == "<pre>VRT(6×4, EPSG:32632, 1 band)</pre>"
 
     def test_falls_back_to_the_object_repr(self) -> None:
-        broken = VRT("EPSG:32632", GRID, 6, 4)  # A str, not a CRS.
+        broken = VRT("EPSG:32632", GRID, 6, 4)  # pyrefly: ignore[bad-argument-type]  # a str, not a CRS, on purpose
         assert repr(broken).startswith("<freezebase.vrt._model.VRT object at ")
         assert repr(Source(broken)).startswith("Source(path=<freezebase.vrt._model.VRT object at ")
 

@@ -11,7 +11,7 @@ import numpy as np
 from pyproj import CRS
 import pytest
 import rasterio
-from rasterio.enums import ColorInterp
+from rasterio.enums import ColorInterp, Compression
 import rasterio.shutil
 from rasterio.transform import from_origin
 from upath import UPath
@@ -489,6 +489,7 @@ class TestRewriteTiffVrt:
 
         with rasterio.open(dst) as ds:
             assert ds.dtypes == ("float32",)
+            assert ds.nodata is not None
             assert np.isnan(ds.nodata)
 
     def test_rewrite_vrt_merges_band_tags_and_replaces_units_and_color_interp(
@@ -1471,7 +1472,7 @@ class TestWriteCogFromVrt:
         make_tiff(src)
         write_cog(src, tmp_path / "o.tif", {"compress": "lzw", "blocksize": 256})
         with rasterio.open(tmp_path / "o.tif") as ds:
-            assert ds.compression.value == "LZW"
+            assert ds.compression is Compression.lzw
             assert ds.block_shapes == [(256, 256)]
 
     def test_checksum_matches_the_file(self, tmp_path: Path) -> None:
@@ -1596,6 +1597,7 @@ class TestWriteCogNodataRemap:
             ds.write(np.array([[np.nan, 1.5] + [1.0] * (WIDTH - 2)] * HEIGHT, np.float32), 1)
         write_cog(src, tmp_path / "o.tif", {"nodata": None})
         with rasterio.open(tmp_path / "o.tif") as ds:
+            assert ds.nodata is not None
             assert np.isnan(ds.nodata)
             assert np.isnan(ds.read(1)[0, 0])
 

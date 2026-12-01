@@ -9,7 +9,7 @@ from pathlib import Path
 from secrets import token_hex
 import shutil
 import tempfile
-from typing import TYPE_CHECKING, Any, Literal, overload
+from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 import numpy as np
 from pyproj import CRS
@@ -132,7 +132,9 @@ def http_env(**options: str) -> Generator[None]:
     AbstractContextManager
         Context manager that applies the options while active.
     """
-    with rasterio.env.Env(**{**GDAL_HTTP_OPTIONS, **options}):
+    # Typed `Any`, since a `str` value could otherwise bind Env's own keyword arguments.
+    env_options: dict[str, Any] = {**GDAL_HTTP_OPTIONS, **options}
+    with rasterio.env.Env(**env_options):
         yield
 
 
@@ -350,7 +352,7 @@ def _apply_band_metadata(
     if color_interp is not None:
         ds.colorinterp = color_interp
     if tags is not None:
-        ds.update_tags(**tags)
+        ds.update_tags(0, **tags)
     if band_tags is not None:
         for i, band in enumerate(band_tags, 1):
             ds.update_tags(i, **band)
@@ -1235,7 +1237,9 @@ def write_cog(
 
     try:
         with MemoryFile() as memfile:
-            with memfile.open(driver="GTiff", **mem_profile) as mem_ds:
+            with memfile.open(driver="GTiff", **mem_profile) as opened:
+                # An empty MemoryFile opens for writing, which the stub's union cannot express.
+                mem_ds = cast("DatasetWriter", opened)
                 if array.ndim == 2:  # noqa: PLR2004
                     mem_ds.write(array, 1)
                 else:
