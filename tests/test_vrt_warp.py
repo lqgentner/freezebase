@@ -20,6 +20,7 @@ from rasterio.warp import calculate_default_transform
 from upath import UPath
 
 from freezebase import vrt
+from freezebase.raster import rasterio_open
 from freezebase.vrt import VRT, _warp, from_raster, mosaic, read, reproject
 from freezebase.vrt._warp import _has_vertical, _set_transformer
 from tests.rasters import make_tiff
@@ -325,7 +326,7 @@ class TestSources:
         assert w.warp.source == mosaic([a, b])
         out = w.to_vrt(tmp_path / "w.vrt")
         assert read(out) == w
-        with w.open() as ds, rasterio.open(out) as written:
+        with w.open() as ds, rasterio_open(out) as written:
             assert set(np.unique(ds.read(1))) >= {1.0, 2.0}
             assert np.array_equal(written.read(1), ds.read(1), equal_nan=True)
 
