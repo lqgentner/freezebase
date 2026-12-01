@@ -79,13 +79,11 @@ Changelog = "https://github.com/lqgentner/freezebase/blob/main/CHANGELOG.md"
 # (used by the lowest-bound CI job) resolves a working toolchain instead of
 # dragging e.g. pytest down to an ancient, uninstallable release.
 dev = [
-    "pandas-stubs>=2.3",
     "pyrefly>=1.2.0",
     "pytest>=9.1",
     "pytest-cov>=7.1",
     "ruff>=0.16",
     "types-geopandas>=1.1",
-    "types-requests>=2.33",
     # Exact pin, so the prose check reports the same alerts locally and in CI.
     "vale==3.28.1.0",
 ]
