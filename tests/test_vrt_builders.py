@@ -259,6 +259,7 @@ class TestMosaicAligned:
         assert [s.nodata for s in vrt.bands[0].sources] == [-9999, -9999]
         # Previously b's -9999 drew over a's 1 and then counted as valid under NaN nodata.
         with vrt.open() as ds:
+            assert ds.nodata is not None
             assert math.isnan(ds.nodata)
             np.testing.assert_array_equal(ds.read(1), [[1, 1], [5, 5]])
         with mosaic([b], nodata=np.nan).open() as ds:
@@ -831,7 +832,7 @@ class TestComplex:
         src = _complex(tmp_path / "c.tif", "complex64" if dtype == "complex_int16" else dtype)
         if dtype == "complex_int16":
             with rasterio.open(src) as ds:
-                profile = {**ds.profile, "dtype": dtype}
+                profile: dict[str, Any] = {**ds.profile, "dtype": dtype}
                 data = ds.read().astype("complex64")
             with rasterio.open(tmp_path / "ci16.tif", "w", **profile) as ds:
                 ds.write(data)

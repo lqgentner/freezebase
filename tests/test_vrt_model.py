@@ -26,6 +26,7 @@ from rasterio.vrt import WarpedVRT
 from rasterio.windows import Window
 from upath import UPath
 
+from freezebase.raster import rasterio_open
 from freezebase.vrt import (
     VRT,
     Band,
@@ -62,7 +63,7 @@ def find(element: ET.Element, path: str) -> ET.Element:
 
 def vrt_over(path: Path | UPath, **band_kwargs: Any) -> VRT:
     """Build a one-band VRT on the grid of ``path`` with one source reading its band 1."""
-    with rasterio.open(path) as ds:
+    with rasterio_open(path) as ds:
         crs, transform, width, height, dtype = (
             ds.crs,
             ds.transform,
@@ -92,9 +93,9 @@ class TestToXml:
         assert find(root, "VRTRasterBand/ComplexSource/NODATA").text == "0.0"
         assert root.find("VRTRasterBand/SimpleSource") is None
         with rasterio.open(v.to_xml()) as ds:
-            masked = ds.read(1, masked=True)
-        assert masked.mask[0, 0]
-        assert not masked.mask[0, 1]
+            mask = np.ma.getmaskarray(ds.read(1, masked=True))
+        assert mask[0, 0]
+        assert not mask[0, 1]
 
     def test_lut_maps_values(self, tmp_path: Path) -> None:
         tile = make_tiff(tmp_path / "a.tif", fill=5.0)
@@ -185,6 +186,7 @@ class TestToXml:
         v = vrt_over(make_tiff(tmp_path / "a.tif"), nodata=math.nan)
         assert find(parse(v.to_xml()), "VRTRasterBand/NoDataValue").text == "nan"
         with rasterio.open(v.to_xml()) as ds:
+            assert ds.nodata is not None
             assert math.isnan(ds.nodata)
 
     def test_source_properties_and_resampling(self, tmp_path: Path) -> None:

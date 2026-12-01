@@ -14,6 +14,7 @@ from rasterio.enums import ColorInterp, Resampling
 from rasterio.transform import Affine, from_origin
 from rasterio.vrt import WarpedVRT
 
+from freezebase.raster import rasterio_open
 from freezebase.vrt import (
     PixelFunction,
     build_vrt_mosaic,
@@ -223,7 +224,7 @@ class TestRgbVrt:
 
         with rasterio.open(vrt_path) as src:
             assert src.dtypes == ("float32",) * 3
-            assert all(np.isnan(v) for v in src.nodatavals)
+            assert all(v is not None and np.isnan(v) for v in src.nodatavals)
             # The inputs' own nodata is not applied, so the zero pixel stays 0.
             red = src.read(1)
         assert red[0, 0] == 0
@@ -933,7 +934,7 @@ class TestRgbaVrt:
 
 def _read_all(path: Path | UPath) -> tuple[np.ndarray, tuple[object, ...]]:
     """Return the pixels and the per-band metadata a deprecation test compares."""
-    with rasterio.open(path) as ds:
+    with rasterio_open(path) as ds:
         bands = np.stack([ds.read(i) for i in ds.indexes])
         return bands, (ds.dtypes, ds.descriptions, ds.colorinterp, ds.units, ds.nodatavals)
 

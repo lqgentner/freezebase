@@ -276,7 +276,8 @@ def s3_env(path: UPath) -> Generator[None]:
     """
     session = aws_session(path)
 
-    options = {**GDAL_S3_OPTIONS, **_endpoint_options(resolve_endpoint_url(path))}
+    # Typed `Any`, since a `str` value could otherwise bind Env's own keyword arguments.
+    options: dict[str, Any] = {**GDAL_S3_OPTIONS, **_endpoint_options(resolve_endpoint_url(path))}
 
     with rasterio.Env(session=session, **options):
         yield
