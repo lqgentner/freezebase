@@ -47,12 +47,9 @@ jobs:
           path: great-docs/_site
           include-hidden-files: true
 
-      # Uploaded here rather than in the deploy job, because deploy-pages can
-      # query the artifact list before an upload from its own job appears in it.
-      # A run keeps the artifacts of its earlier attempts and deploy-pages
-      # refuses two `github-pages` artifacts, so after a failed deploy re-run
-      # only the deploy job, or start a new run, but never re-run all jobs.
-      # The condition matches the deploy job's.
+      # Not in the deploy job: deploy-pages may not yet see its own job's upload.
+      # Runs keep earlier attempts' artifacts, so re-run only the deploy job.
+      # Same condition as publish-docs.
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
