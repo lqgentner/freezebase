@@ -197,7 +197,13 @@ class TestToRaster:
     ) -> None:
         source = from_raster(make_tiff(tmp_path / "a.tif", dtype="uint8", nodata=0))
         passed = _record_copy_options(monkeypatch)
-        profile = {"tiled": True, "blockxsize": 256, "interleave": "pixel", "crs": "EPSG:4326"}
+        profile = {
+            "tiled": True,
+            "blockxsize": 256,
+            "interleave": "pixel",
+            "bigtiff": "IF_SAFER",
+            "crs": "EPSG:4326",
+        }
         source.to_raster(tmp_path / "q.png", profile, driver="PNG")
         assert passed == {"driver": "PNG"}
         assert "not support" not in caplog.text

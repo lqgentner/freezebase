@@ -8,6 +8,14 @@ While the project is pre-1.0 (`0.x`), minor releases may contain breaking change
 
 ## Unreleased
 
+### Fixed
+
+- **Breaking:** `COG_PROFILE` and `RASTERIO_PROFILE_DEFAULTS` set `bigtiff="IF_SAFER"`, so
+  `write_cog`, `to_cog`, `to_raster` and `rewrite_tiff` write a BigTIFF when the file could
+  pass 4 GB. Before, a compressed write over 4 GB failed only after the whole encode. Now a
+  file over about 2 GB uncompressed, overviews included, is a BigTIFF instead of a classic
+  TIFF. For a reader that only takes classic TIFF, pass `"bigtiff": "NO"`.
+
 ## [0.13.0] - 2026-11-27
 
 freezebase 0.13 is a bug-fix release.

@@ -964,8 +964,8 @@ class VRT:
             ``nodata`` apply as for ``to_cog``; the keys describing the dataset (``crs``,
             ``transform``, ``count``, ``width``, ``height``) are ignored. For ``GTiff``,
             the creation options default to ``RASTERIO_PROFILE_DEFAULTS``; for another
-            driver, the GTiff-only ``tiled``, ``blockxsize``, ``blockysize`` and
-            ``interleave`` are dropped. A ``driver`` key must match ``driver``.
+            driver, the GTiff-only ``tiled``, ``blockxsize``, ``blockysize``,
+            ``interleave`` and ``bigtiff`` are dropped. A ``driver`` key must match ``driver``.
         driver : str, optional
             GDAL driver name, such as ``"GTiff"`` or ``"PNG"``. Use ``to_cog`` for a COG.
         band_names : list[str] | None, optional

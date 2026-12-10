@@ -41,8 +41,10 @@ RASTERIO_PROFILE_DEFAULTS = {
     "blockysize": 512,
     "interleave": "pixel",
     "compress": "deflate",
+    # IF_NEEDED never picks BigTIFF for a compressed file, which then fails past 4 GB.
+    "bigtiff": "IF_SAFER",
 }
-"""Suitable defaults for a Cloud-optimized GeoTIFF (COG)."""
+"""Default ``GTiff`` profile: tiled, compressed, without overviews."""
 
 type AnyPath = str | Path | UPath
 
@@ -56,6 +58,8 @@ COG_PROFILE: dict[str, Any] = {
     # Select the predictor from the data type.
     "predictor": "YES",
     "overview_predictor": "YES",
+    # IF_NEEDED never picks BigTIFF for a compressed file, which then fails past 4 GB.
+    "bigtiff": "IF_SAFER",
 }
 """Default GDAL ``COG`` creation profile."""
 
@@ -526,8 +530,10 @@ _GTIFF_ONLY_KEYS = ("tiled", "blockxsize", "blockysize", "interleave")
 
 
 def _creation_options(profile: Mapping[str, Any], driver: str) -> dict[str, Any]:
-    """Return ``profile`` without dataset keys, nor GTiff-only ones for another driver."""
+    """Return ``profile`` without dataset keys, nor the TIFF-only ones another driver lacks."""
     dropped = _DATASET_KEYS if driver == "GTiff" else _DATASET_KEYS + _GTIFF_ONLY_KEYS
+    if driver.upper() not in _GEOTIFF_DRIVERS:
+        dropped += ("bigtiff",)
     return {key: value for key, value in profile.items() if key not in dropped}
 
 
@@ -1234,6 +1240,7 @@ def write_cog(
     for key in _COG_CREATION_OPTIONS:
         mem_profile.pop(key, None)
     mem_profile["compress"] = "deflate"
+    mem_profile["bigtiff"] = "IF_SAFER"
 
     try:
         with MemoryFile() as memfile:
