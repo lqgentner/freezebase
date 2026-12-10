@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path, PurePosixPath
 import tempfile
-from typing import Any, assert_type
+from typing import Any, assert_type, override
 
 import numpy as np
 from pyproj import CRS
@@ -367,6 +367,55 @@ class TestRewriteTiffLocal:
         # touched it, since it happens on a separate temp file locally.
         with rasterio.open(path) as ds:
             assert (ds.read(1) == 1.0).all()
+
+    @pytest.mark.parametrize(
+        ("name", "profile", "expected"),
+        [
+            # Previously got the GTiff defaults, which PNG warned about.
+            ("o.png", {"driver": "PNG"}, {"driver": "PNG"}),
+            # COMPRESS is a netCDF option, so an explicit one still reaches the driver.
+            (
+                "o.nc",
+                {"driver": "netCDF", "compress": "deflate"},
+                {"driver": "netCDF", "compress": "deflate"},
+            ),
+        ],
+    )
+    def test_rewrite_to_another_driver_gets_no_tiff_defaults(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        name: str,
+        profile: dict[str, str],
+        expected: dict[str, str],
+    ) -> None:
+        src = tmp_path / "src.tif"
+        with rasterio.open(
+            src,
+            "w",
+            driver="GTiff",
+            width=WIDTH,
+            height=HEIGHT,
+            count=1,
+            dtype="uint8",
+            crs="EPSG:32632",
+            transform=from_origin(500000, 5000000, 10, 10),
+        ) as ds:
+            ds.write(np.ones((1, HEIGHT, WIDTH), "uint8"))
+
+        real_copy = rasterio.shutil.copy
+        passed: dict[str, Any] = {}
+
+        def record(*args: Any, **kwargs: Any) -> None:
+            passed.clear()
+            passed.update(kwargs)
+            real_copy(*args, **kwargs)
+
+        monkeypatch.setattr(rasterio.shutil, "copy", record)
+
+        rewrite_tiff(src, tmp_path / name, profile)
+
+        assert passed == expected
 
 
 class TestRewriteTiffVrt:
@@ -1209,6 +1258,96 @@ class TestCogCreationOptions:
             structure = out.tags(ns="IMAGE_STRUCTURE")
         assert structure["COMPRESSION"] == "ZSTD"
         assert structure["PREDICTOR"] == "3"
+
+
+BIGTIFF_MAGIC = b"II+\x00"
+CLASSIC_TIFF_MAGIC = b"II*\x00"
+
+
+class TestBigTiffDefault:
+    """Compressed writes switch to BigTIFF when they could pass 4 GB."""
+
+    @pytest.fixture
+    def sparse_source(self, tmp_path: Path) -> Path:
+        """Return a float32 GTiff of 2.1 GB uncompressed whose blocks are never written."""
+        path = tmp_path / "sparse.tif"
+        side = 23_000
+        with rasterio.open(
+            path,
+            "w",
+            driver="GTiff",
+            width=side,
+            height=side,
+            count=1,
+            dtype="float32",
+            crs="EPSG:32632",
+            transform=from_origin(0, side, 1, 1),
+            tiled=True,
+            sparse_ok=True,
+        ):
+            pass
+        return path
+
+    @pytest.mark.parametrize("writer", ["to_cog", "to_raster", "rewrite_tiff"])
+    def test_large_compressed_write_is_bigtiff(
+        self, tmp_path: Path, sparse_source: Path, writer: str
+    ) -> None:
+        # Previously stayed classic TIFF, which fails once the file passes 4 GB.
+        dst = tmp_path / "large.tif"
+        if writer == "to_cog":
+            # sparse_ok skips the empty blocks, which keeps the test fast.
+            from_raster(sparse_source).to_cog(dst, {"overviews": "NONE", "sparse_ok": "TRUE"})
+        elif writer == "to_raster":
+            from_raster(sparse_source).to_raster(dst)
+        else:
+            rewrite_tiff(sparse_source, dst)
+
+        assert dst.read_bytes()[:4] == BIGTIFF_MAGIC
+
+    def test_small_writes_stay_classic(self, tmp_path: Path) -> None:
+        src = tmp_path / "src.tif"
+        make_tiff(src)
+        cog, gtiff = tmp_path / "cog.tif", tmp_path / "gtiff.tif"
+
+        from_raster(src).to_cog(cog)
+        from_raster(src).to_raster(gtiff)
+
+        assert cog.read_bytes()[:4] == CLASSIC_TIFF_MAGIC
+        assert gtiff.read_bytes()[:4] == CLASSIC_TIFF_MAGIC
+
+    def test_caller_overrides_bigtiff(self, tmp_path: Path, sparse_source: Path) -> None:
+        dst = tmp_path / "classic.tif"
+        from_raster(sparse_source).to_raster(dst, {"BIGTIFF": "NO"})
+        assert dst.read_bytes()[:4] == CLASSIC_TIFF_MAGIC
+
+    def test_array_stage_can_become_bigtiff(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        opened: list[dict[str, Any]] = []
+
+        class SpyMemoryFile(rasterio.io.MemoryFile):
+            """Records the options the stage is opened with."""
+
+            @override
+            def open(self, *args: Any, **kwargs: Any) -> Any:
+                opened.append(kwargs)
+                return super().open(*args, **kwargs)
+
+        monkeypatch.setattr(raster, "MemoryFile", SpyMemoryFile)
+        profile = {
+            "dtype": "float32",
+            "count": 1,
+            "width": WIDTH,
+            "height": HEIGHT,
+            "crs": CRS.from_epsg(32632),
+            "transform": from_origin(500000, 5000000, 10, 10),
+            "bigtiff": "NO",
+        }
+
+        write_cog(np.zeros((HEIGHT, WIDTH), "float32"), tmp_path / "o.tif", profile)
+
+        # The stage drops the caller's COG options, bigtiff included.
+        assert opened[0]["bigtiff"] == "IF_SAFER"
 
 
 def _landed(uploads: dict[str, bytes], key: str, tmp_path: Path) -> Path:
