@@ -15,10 +15,6 @@ While the project is pre-1.0 (`0.x`), minor releases may contain breaking change
   pass 4 GB. Before, a compressed write over 4 GB failed only after the whole encode. Now a
   file over about 2 GB uncompressed, overviews included, is a BigTIFF instead of a classic
   TIFF. For a reader that only takes classic TIFF, pass `"bigtiff": "NO"`.
-- **Breaking:** `rewrite_tiff` applies `RASTERIO_PROFILE_DEFAULTS` only for the `GTiff` and
-  `COG` drivers. Before, another driver also got `compress="deflate"`, which PNG warned about
-  and netCDF applied without being asked. Now it gets only the options in `profile`; for a
-  compressed netCDF, pass `{"driver": "netCDF", "compress": "deflate"}`.
 
 ## [0.13.0] - 2026-11-27
 
