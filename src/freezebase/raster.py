@@ -560,7 +560,8 @@ def rewrite_tiff(
     dst_file : str | Path | UPath
         Destination file. May equal ``src_file`` for an in-place rewrite.
     profile : dict[str, Any] or None, optional
-        Output profile overrides.
+        Output profile. For ``GTiff`` and ``COG``, overrides of
+        ``RASTERIO_PROFILE_DEFAULTS``; another driver gets only these options.
     band_names : list[str] or None, optional
         Band descriptions. Defaults to the source descriptions.
     color_interp : list[ColorInterp] or None, optional
@@ -590,8 +591,12 @@ def rewrite_tiff(
         raise ValueError(msg)
     dst_file = UPath(dst_file)
 
-    dst_profile = build_rasterio_profile(profile)
-    driver = dst_profile.get("driver", "GTiff")
+    driver = (profile or {}).get("driver", "GTiff")
+    # The GTiff defaults are TIFF options, which another driver does not take.
+    if str(driver).upper() in _GEOTIFF_DRIVERS:
+        dst_profile = build_rasterio_profile(profile)
+    else:
+        dst_profile = dict(profile or {})
     dst_profile = _creation_options(dst_profile, driver)
 
     if isinstance(src_file, VRT):

@@ -368,6 +368,55 @@ class TestRewriteTiffLocal:
         with rasterio.open(path) as ds:
             assert (ds.read(1) == 1.0).all()
 
+    @pytest.mark.parametrize(
+        ("name", "profile", "expected"),
+        [
+            # Previously got the GTiff defaults, which PNG warned about.
+            ("o.png", {"driver": "PNG"}, {"driver": "PNG"}),
+            # COMPRESS is a netCDF option, so an explicit one still reaches the driver.
+            (
+                "o.nc",
+                {"driver": "netCDF", "compress": "deflate"},
+                {"driver": "netCDF", "compress": "deflate"},
+            ),
+        ],
+    )
+    def test_rewrite_to_another_driver_gets_no_tiff_defaults(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        name: str,
+        profile: dict[str, str],
+        expected: dict[str, str],
+    ) -> None:
+        src = tmp_path / "src.tif"
+        with rasterio.open(
+            src,
+            "w",
+            driver="GTiff",
+            width=WIDTH,
+            height=HEIGHT,
+            count=1,
+            dtype="uint8",
+            crs="EPSG:32632",
+            transform=from_origin(500000, 5000000, 10, 10),
+        ) as ds:
+            ds.write(np.ones((1, HEIGHT, WIDTH), "uint8"))
+
+        real_copy = rasterio.shutil.copy
+        passed: dict[str, Any] = {}
+
+        def record(*args: Any, **kwargs: Any) -> None:
+            passed.clear()
+            passed.update(kwargs)
+            real_copy(*args, **kwargs)
+
+        monkeypatch.setattr(rasterio.shutil, "copy", record)
+
+        rewrite_tiff(src, tmp_path / name, profile)
+
+        assert passed == expected
+
 
 class TestRewriteTiffVrt:
     def test_rewrite_a_vrt_to_gtiff(self, tmp_path: Path) -> None:
@@ -1270,27 +1319,6 @@ class TestBigTiffDefault:
         dst = tmp_path / "classic.tif"
         from_raster(sparse_source).to_raster(dst, {"BIGTIFF": "NO"})
         assert dst.read_bytes()[:4] == CLASSIC_TIFF_MAGIC
-
-    def test_rewrite_to_png_gets_no_bigtiff(
-        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
-    ) -> None:
-        src = tmp_path / "src.tif"
-        with rasterio.open(
-            src,
-            "w",
-            driver="GTiff",
-            width=WIDTH,
-            height=HEIGHT,
-            count=1,
-            dtype="uint8",
-            crs="EPSG:32632",
-            transform=from_origin(500000, 5000000, 10, 10),
-        ) as ds:
-            ds.write(np.ones((1, HEIGHT, WIDTH), "uint8"))
-
-        rewrite_tiff(src, tmp_path / "o.png", {"driver": "PNG"})
-
-        assert "BIGTIFF" not in caplog.text
 
     def test_array_stage_can_become_bigtiff(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
