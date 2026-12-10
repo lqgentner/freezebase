@@ -1,6 +1,6 @@
 # freezebase Development Setup
 
-freezebase is a lightweight geospatial helpers package: reproducible MGRS grids, Rasterio/GDAL-backed COG and VRT I/O, S3 credential handling, and HTTP download tooling. It is the shared IO layer consumed by sibling packages (`s1bursts`, `deep-glacier-mapping`, `glace-catalog`), so changes to its public API are a cross-repository concern, not just a local one.
+freezebase is a lightweight geospatial helpers package: reproducible MGRS grids, Rasterio/GDAL-backed COG and VRT I/O, S3 credential handling, and HTTP download tooling. It is the shared IO layer consumed by sibling packages (`s1bursts`, `glace-catalog`), so changes to its public API are a cross-repository concern, not just a local one.
 
 Treat signatures, return types, exceptions, import paths, and documented behavior as public
 API. Preserve compatibility unless a change is explicitly breaking.
@@ -49,6 +49,10 @@ FREEZEBASE_TEST_S3_SECRET=testsecret \
 ```
 
 Run integration tests after changing `s3.py` or S3 paths in `raster.py` or `vrt.py`.
+
+### Code review
+
+Get a code review of every change before opening a PR, and fix or answer each finding.
 
 ### Coverage
 
