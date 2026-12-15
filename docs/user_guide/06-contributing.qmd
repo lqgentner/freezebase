@@ -22,12 +22,17 @@ uv sync --all-extras
 
 ## The checks
 
-These are the same four commands CI runs, so a clean run locally means a clean run there:
+These are the main checks CI runs. CI also runs the tests on every supported Python version,
+at the dependency lower bounds and against S3, which the sections below cover.
 
 ```bash
 uv run pytest
-uv run ruff format && uv run ruff check --fix
+uv run ruff format
+uv run ruff check --fix
+uv run ruff format       # again, as fixes can leave code unformatted
 uv run pyrefly check
+uv run vale sync         # downloads the packages; rerun after .vale.ini changes
+uv run vale $(git ls-files '*.md' '*.qmd')
 ```
 
 A few things worth knowing about each.
@@ -45,24 +50,31 @@ code blocks in Markdown and Quarto files. Docstrings on public functions need `P
 contract. `pyrefly` runs under its `strict` preset and must pass on `src/freezebase` and
 `tests` before a change is merged.
 
-::: {.callout-important}
-## Run all three checks, not just tests
+**Prose.** [Vale](https://vale.sh) checks the Markdown and Quarto files against the rules in
+`.vale.ini`. Vale exits with an error only for error-level alerts, but CI fails on any
+output, so treat a warning as a failure too. When it reports a correct term as a spelling
+error, add the term to `.vale/styles/config/vocabularies/freezebase/accept.txt`.
 
-A passing `pytest` run does not mean a change is done. `ruff format`, `ruff check`, and
-`pyrefly` catch things tests cannot — a diff that needs formatting or a wrong annotation fails CI even
-when every test is green. Run all three after every change, including a change made only
-to fix a previous check's failure.
+::: {.callout-important}
+## Run every check, not just tests
+
+A passing `pytest` run does not mean a change is done. `ruff format`, `ruff check`,
+`pyrefly` and Vale catch things tests cannot — a diff that needs formatting, a wrong
+annotation or a prose alert fails CI even when every test is green. Run all of them after
+every change, including a change made only to fix a previous check's failure.
 :::
 
 ## S3 integration tests
 
 The credentialed S3 read/write paths cannot be exercised by unit tests — they need a real
-object store. CI runs them against MinIO in a container, and you can do the same:
+object store. CI runs them against [RustFS](https://github.com/rustfs/rustfs) in a container,
+and you can do the same:
 
 ```bash
-docker run -d --name minio -p 9000:9000 \
-  -e MINIO_ROOT_USER=testkey -e MINIO_ROOT_PASSWORD=testsecret \
-  minio/minio server /data
+docker run -d --name rustfs -p 9000:9000 \
+  -e RUSTFS_ACCESS_KEY=testkey -e RUSTFS_SECRET_KEY=testsecret \
+  rustfs/rustfs:1.0.0 /data
+until curl -sf http://localhost:9000/health; do sleep 1; done
 
 FREEZEBASE_TEST_S3_ENDPOINT=http://localhost:9000 \
 FREEZEBASE_TEST_S3_KEY=testkey \
@@ -70,9 +82,9 @@ FREEZEBASE_TEST_S3_SECRET=testsecret \
   uv run pytest -q -m integration
 ```
 
-Run these whenever you change `freezebase.s3` or the S3 branches of `freezebase.raster`.
-The unit tests mock the object store, so they do not catch a broken credential or
-endpoint path.
+Run these whenever you change `freezebase.s3` or the S3 paths in `freezebase.raster` or
+`freezebase.vrt`. The unit tests mock the object store, so they do not catch a broken
+credential or endpoint path.
 
 ## Dependency lower bounds
 
@@ -137,7 +149,7 @@ Refreshing a page needs network access.
 
 Versions come from git tags via `hatch-vcs`, so there is no version string to edit. Record
 changes in [`CHANGELOG.md`](https://github.com/lqgentner/freezebase/blob/main/CHANGELOG.md)
-under `[Unreleased]` as you go, following
+under `## Unreleased` as you go, following
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 The project is pre-1.0, so minor releases may contain breaking changes — but they must be
