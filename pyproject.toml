@@ -91,7 +91,7 @@ dev = [
 # exactly so local and CI builds render alike. The plotting stack is only needed
 # because the user guide executes its figures at build time.
 docs = [
-    "great-docs>=0.17",
+    "great-docs>=0.18",
     "quarto-cli==1.11.9",
     "matplotlib>=3.11",
     "contextily>=1.7",

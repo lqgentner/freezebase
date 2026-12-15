@@ -13,8 +13,6 @@ site_url: "https://lqgentner.github.io/freezebase/"
 source:
   enabled: true
   branch: main
-  placement: usage
-
 
 # Author Information
 # ------------------
@@ -44,17 +42,6 @@ include_in_header:
       <style>
       .navbar-logo { height: 44px; }
       </style>
-
-# SEO
-# ---
-# Quarto already writes correct <title>s ("freezebase" on the homepage,
-# "The MGRS grid – freezebase" elsewhere). Great Docs' post-render step then
-# appends "| {site_name}" on top, producing "freezebase | freezebase", because
-# its "already templated?" guard tests for an ASCII " - " while Quarto joins
-# with an en dash (U+2013). Emitting just the page title suppresses the second
-# append. Revisit if great-docs > 0.16.0 fixes post-render.py:430.
-seo:
-  title_template: "{page_title}"
 
 # Theming
 # -------

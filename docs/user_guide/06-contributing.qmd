@@ -96,28 +96,29 @@ which renders through [Quarto](https://quarto.org/). The `docs` group installs b
 Quarto pinned to the version CI uses:
 
 ```bash
-uv sync --group docs
-uv run great-docs build      # writes great-docs/_site/
-uv run great-docs preview    # serves great-docs/_site/ on port 3000
+uv sync --all-extras --group docs
+uv run great-docs build      # writes docs/_site/
+uv run great-docs preview    # serves docs/_site/ on port 3000
 ```
 
 ::: {.callout-important}
 ## `preview` does not rebuild
 
-`great-docs preview` is a static file server over `great-docs/_site/`. It only builds when
+`great-docs preview` is a static file server over `docs/_site/`. It only builds when
 that directory is missing, so it serves a stale site after you edit a page or
 `great-docs.yml`. Use `great-docs build` to refresh, or `great-docs build --watch` in a
 second terminal to rebuild on change.
 :::
 
-`great-docs.yml` is committed. The `great-docs/` build directory is ephemeral and
-ignored by git.
+The sources live in `docs/`: `great-docs.yml`, the user guide, the logo and favicon in
+`assets/` and the freeze cache are committed. The build output in `docs/_quarto/`,
+`docs/_site/` and `docs/.cache/` is ephemeral and ignored by git.
 
 ### The freeze cache
 
 The user guide executes its code at build time — it reads a public S3 bucket, fetches
 basemap tiles, and on the VRT page reads DEM tiles over HTTPS. Those outputs are cached in
-the tracked `_freeze/` directory, so a page is only re-executed when its own `.qmd`
+the tracked `docs/_freeze/` directory, so a page is only re-executed when its own `.qmd`
 changes. Editing the README or a docstring rebuilds without touching the network, which
 also keeps CI builds off the tile server.
 
@@ -125,9 +126,9 @@ That caching is keyed on page source, not on library behavior. If you change som
 that alters a page's *output* without changing the page itself, refresh it explicitly:
 
 ```bash
-uv run great-docs freeze --info                       # what is cached and stale
-uv run great-docs freeze user_guide/01-mgrs-grid.qmd  # re-execute one page
-git add _freeze/                                      # commit the new outputs
+uv run great-docs freeze --info                            # what is cached and stale
+uv run great-docs freeze docs/user_guide/01-mgrs-grid.qmd  # re-execute one page
+git add docs/_freeze/                                      # commit the new outputs
 ```
 
 Refreshing a page needs network access.
