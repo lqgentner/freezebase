@@ -1061,7 +1061,7 @@ dev = [
 ]
 docs = [
     { name = "contextily", specifier = ">=1.7" },
-    { name = "great-docs", specifier = ">=0.17" },
+    { name = "great-docs", specifier = ">=0.18" },
     { name = "matplotlib", specifier = ">=3.11" },
     { name = "quarto-cli", specifier = "==1.11.9" },
 ]

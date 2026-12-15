@@ -95,13 +95,13 @@ Keep `--no-sync`. Without it, `uv run` re-resolves the environment at the latest
 
 ## Documentation
 
-Great Docs uses Quarto, which the `docs` group installs. See
-[`user_guide/06-contributing.qmd`](user_guide/06-contributing.qmd) for preview and freeze-cache
-details.
+Great Docs uses Quarto, which the `docs` group installs. Its sources live in `docs/`. See
+[`docs/user_guide/06-contributing.qmd`](docs/user_guide/06-contributing.qmd) for preview and
+freeze-cache details.
 
 ```bash
 uv sync --all-extras --group docs
-uv run great-docs build      # writes great-docs/_site/
+uv run great-docs build      # writes docs/_site/
 uv run great-docs preview    # serves it; does not rebuild on change
 ```
 

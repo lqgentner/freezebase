@@ -41,8 +41,10 @@ dmypy*.json
 .ruff_cache/
 .claude/
 
-# Documentation
-great-docs/
+# Documentation: Great Docs build output and cache
+/docs/_quarto/
+/docs/_site/
+/docs/.cache/
 
 # Unit test / coverage reports
 htmlcov/
