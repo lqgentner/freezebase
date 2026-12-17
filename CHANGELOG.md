@@ -8,6 +8,10 @@ While the project is pre-1.0 (`0.x`), minor releases may contain breaking change
 
 ## Unreleased
 
+## [0.14.0] - 2026-12-17
+
+freezebase 0.14 is a bug-fix release.
+
 ### Fixed
 
 - **Breaking:** `COG_PROFILE` and `RASTERIO_PROFILE_DEFAULTS` set `bigtiff="IF_SAFER"`, so
