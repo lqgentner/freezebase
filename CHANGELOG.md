@@ -15,6 +15,8 @@ While the project is pre-1.0 (`0.x`), minor releases may contain breaking change
   pass 4 GB. Before, a compressed write over 4 GB failed only after the whole encode. Now a
   file over about 2 GB uncompressed, overviews included, is a BigTIFF instead of a classic
   TIFF. For a reader that only takes classic TIFF, pass `"bigtiff": "NO"`.
+- `MGRSGrid` and `MGRSGeoBox.from_mgrs` no longer crash the interpreter when called from
+  several threads at once.
 
 ## [0.13.0] - 2026-11-27
 
