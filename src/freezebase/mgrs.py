@@ -443,8 +443,10 @@ class UTMZones:
     """All UTM zones in WGS84, including Norway and Svalbard exceptions."""
 
     def __init__(self) -> None:
-        # The zones never change, so each instance gets a copy of one cached build.
+        # The zones never change, so each instance gets a copy of one cached build. The
+        # polygons are copied too: GEOS cannot query a prepared polygon from several threads.
         self.gdf = self._built_zones().copy()
+        self.gdf.geometry = shapely.from_wkb(shapely.to_wkb(self.gdf.geometry.to_numpy()))
 
     def get_zone_geometry(self, zone: int, hemisphere: Hemisphere) -> BaseGeometry:
         """Return the WGS84 geometry of a single UTM zone.
@@ -575,8 +577,6 @@ def _overlaps_zone(boxes: GeoArray, zone: int, hemisphere: Hemisphere) -> NDArra
     # A single square from `from_mgrs` is usually settled here; skip the GEOS calls.
     if not len(unsettled):
         return overlaps
-    # Predicates only use the prepared geometry when it is the first argument.
-    shapely.prepare(zone_geom)
     hits = unsettled[shapely.intersects(zone_geom, boxes[unsettled])]
     overlaps[hits] = True
     # Only squares on the zone boundary need the costlier area test.
@@ -636,6 +636,8 @@ def _utm_zones() -> UTMZones:
 @functools.cache
 def _zone_geometry(zone: int, hemisphere: Hemisphere) -> BaseGeometry:
     """Return the cached WGS84 geometry of a UTM zone."""
+    # Never prepare it: threads share it, and GEOS cannot query a prepared geometry from
+    # several threads at once.
     return _utm_zones().get_zone_geometry(zone, hemisphere)
 
 
@@ -971,7 +973,6 @@ class MGRSGrid:
             np.repeat(row_margins, len(x_edges)),
             join_style="mitre",
         )
-        shapely.prepare(zone_geom_wgs)
         mask = self._intersects_any(coarse_boxes_wgs)
         mask &= shapely.intersects(zone_geom_wgs, coarse_boxes_wgs)
 

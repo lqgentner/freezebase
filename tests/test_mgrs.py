@@ -1,5 +1,8 @@
 """Tests for freezebase.mgrs - MGRS grid system."""
 
+from collections.abc import Callable
+import subprocess
+import sys
 from typing import Literal, assert_type
 
 from affine import Affine
@@ -28,6 +31,7 @@ from freezebase.mgrs import (
     MGRSGrid,
     UTMZones,
     _shares_zone_area,
+    _zone_geometry,
     _zone_rectangles,
     mgrs_to_crs,
     transform_shapely,
@@ -106,6 +110,12 @@ class TestUTMZoneGenerator:
         fresh = UTMZones().gdf
         assert fresh.loc[0, "name"] == "1S"
         assert len(fresh) == 120
+
+    def test_instances_do_not_share_their_zone_polygons(self) -> None:
+        first = UTMZones().get_zone_geometry(31, "N")
+        second = UTMZones().get_zone_geometry(31, "N")
+        assert first is not second
+        assert first.equals_exact(second, tolerance=0)
 
     def test_correct_columns(self) -> None:
         gdf = UTMZones().gdf
@@ -680,6 +690,67 @@ class TestMGRSGeoBox:
     ) -> None:
         with pytest.raises(ValueError, match=match):
             MGRSGeoBox.from_mgrs(mgrs_code)
+
+
+# ---------------------------------------------------------------------------
+# Thread safety
+# ---------------------------------------------------------------------------
+
+# Threads that look up squares on both sides of the zone 31/32 boundary at 6 E.
+_THREADED_LOOKUPS = """
+import threading
+from shapely import box
+from freezebase.mgrs import MGRSGeoBox, MGRSGrid
+
+def work() -> None:
+    for _ in range(2):
+        grid = MGRSGrid(box(5.0, 45.0, 7.0, 47.0))
+        for code in grid.mgrs_codes[::8]:
+            MGRSGeoBox.from_mgrs(code)
+
+threads = [threading.Thread(target=work) for _ in range(16)]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+"""
+
+
+class TestThreadSafety:
+    """MGRS lookups from several threads at once."""
+
+    @pytest.mark.parametrize(
+        ("lookup", "zones"),
+        [
+            pytest.param(lambda: MGRSGrid(box(5.0, 45.0, 7.0, 47.0)), [31, 32], id="grid"),
+            pytest.param(lambda: MGRSGeoBox.from_mgrs("31TGK35"), [31], id="from_mgrs"),
+        ],
+    )
+    def test_lookups_leave_the_shared_zone_geometries_unprepared(
+        self,
+        lookup: Callable[[], object],
+        zones: list[int],
+    ) -> None:
+        # Previously both lookups prepared the zone geometry that every thread shares.
+        lookup()
+        for zone in zones:
+            assert not is_prepared(_zone_geometry(zone, "N"))
+
+    def test_lookups_do_not_share_the_zone_geometry_utm_zones_hands_out(self) -> None:
+        public = UTMZones().get_zone_geometry(31, "N")
+        assert _zone_geometry(31, "N") is not public
+        assert _zone_geometry(31, "N").equals_exact(public, tolerance=0)
+
+    def test_concurrent_lookups_near_a_zone_boundary(self) -> None:
+        # Previously crashed with a segmentation fault; a subprocess keeps pytest alive.
+        result = subprocess.run(  # noqa: S603  # this interpreter
+            [sys.executable, "-X", "faulthandler", "-c", _THREADED_LOOKUPS],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        assert result.returncode == 0, f"exit {result.returncode}: {result.stderr}"
 
 
 class TestMgrsToCrs:
