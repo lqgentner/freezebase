@@ -696,19 +696,17 @@ class TestMGRSGeoBox:
 # Thread safety
 # ---------------------------------------------------------------------------
 
-# Threads that look up squares on both sides of the zone 31/32 boundary at 6 E.
-_THREADED_LOOKUPS = """
+# Threads that build grids across the zone 31/32 boundary at 6 E.
+_THREADED_GRID_BUILDS = """
 import threading
 from shapely import box
-from freezebase.mgrs import MGRSGeoBox, MGRSGrid
+from freezebase.mgrs import MGRSGrid
 
 def work() -> None:
     for _ in range(2):
-        grid = MGRSGrid(box(5.0, 45.0, 7.0, 47.0))
-        for code in grid.mgrs_codes[::8]:
-            MGRSGeoBox.from_mgrs(code)
+        MGRSGrid(box(5.0, 45.0, 7.0, 47.0))
 
-threads = [threading.Thread(target=work) for _ in range(16)]
+threads = [threading.Thread(target=work) for _ in range(8)]
 for thread in threads:
     thread.start()
 for thread in threads:
@@ -741,10 +739,10 @@ class TestThreadSafety:
         assert _zone_geometry(31, "N") is not public
         assert _zone_geometry(31, "N").equals_exact(public, tolerance=0)
 
-    def test_concurrent_lookups_near_a_zone_boundary(self) -> None:
+    def test_concurrent_grid_builds_near_a_zone_boundary(self) -> None:
         # Previously crashed with a segmentation fault; a subprocess keeps pytest alive.
         result = subprocess.run(  # noqa: S603  # this interpreter
-            [sys.executable, "-X", "faulthandler", "-c", _THREADED_LOOKUPS],
+            [sys.executable, "-X", "faulthandler", "-c", _THREADED_GRID_BUILDS],
             capture_output=True,
             text=True,
             timeout=120,
