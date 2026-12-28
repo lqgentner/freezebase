@@ -1057,13 +1057,13 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1" },
     { name = "ruff", specifier = ">=0.16" },
     { name = "types-geopandas", specifier = ">=1.1" },
-    { name = "vale", specifier = "==3.29.0.0" },
+    { name = "vale", specifier = "==3.31.0.0" },
 ]
 docs = [
     { name = "contextily", specifier = ">=1.7" },
     { name = "great-docs", specifier = ">=0.18" },
     { name = "matplotlib", specifier = ">=3.11" },
-    { name = "quarto-cli", specifier = "==1.11.9" },
+    { name = "quarto-cli", specifier = "==1.11.10" },
 ]
 
 [[package]]
@@ -2554,11 +2554,11 @@ wheels = [
 
 [[package]]
 name = "platformdirs"
-version = "4.14.10"
+version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d5/be/01f40680d6981259c43e296bcd52145da40fdeca1899878df8c744165430/platformdirs-4.14.10.tar.gz", hash = "sha256:4c3da89ceb5c706064290a7c1e38bda618f8efeeecb10b738312a35ed6d9e2f0", size = 88600, upload-time = "2026-12-09T02:06:06.528Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b8/8d/c3b0840a40572d99481fdec63432d5c628be59b9757f1c94252c6196a8b6/platformdirs-4.16.0.tar.gz", hash = "sha256:95b650a05a7ff99a7b1dc618e19ae3fd4711431d0bd42fef3ece7d4014b6a2ef", size = 90767, upload-time = "2026-12-18T00:04:30.806Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/d1/e53f93d1c9aa896c5ac3519fe96f159a04b7f2c141ffe44c5791014ea0ac/platformdirs-4.14.10-py3-none-any.whl", hash = "sha256:07e98f10d92bf06a67da3ed7c0ddaf972b44d2325294e42e63bf7ac56eb98207", size = 94491, upload-time = "2026-12-09T02:06:04.913Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/6a/0fa5bfa0587d7d9285b6d07bfbd1b27bd73cfd934119bd58998e77550c4d/platformdirs-4.16.0-py3-none-any.whl", hash = "sha256:b1e850499b77dd0c1d949a34c72f54efa964c59e66eb94bcc9ea05ceeb33dc18", size = 95660, upload-time = "2026-12-18T00:04:29.487Z" },
 ]
 
 [[package]]
@@ -3235,14 +3235,14 @@ wheels = [
 
 [[package]]
 name = "quarto-cli"
-version = "1.11.9"
+version = "1.11.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jupyter" },
     { name = "nbclient" },
     { name = "wheel" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c7/77/71ab053f0d7876494d1ce093bec75c197c4d1a8aea61f018f59613cd14b7/quarto_cli-1.11.9.tar.gz", hash = "sha256:fedab81b0ace7450560db64d1773e0584951f34f192ecf384fa70f54eafe9ed9", size = 4784, upload-time = "2026-11-02T11:41:52.287Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bb/56/4e7a0b0e9c1f6216b693968f541d4da32352f2e8a0ca7c226d89ac661074/quarto_cli-1.11.10.tar.gz", hash = "sha256:d910ffa8fe97f81ff67c1438b1a6ec7a9b256b4c209ead18f2eb026c0795784a", size = 4789, upload-time = "2026-12-21T14:42:38.693Z" }
 
 [[package]]
 name = "rasterio"
@@ -3808,11 +3808,11 @@ wheels = [
 
 [[package]]
 name = "vale"
-version = "3.29.0.0"
+version = "3.31.0.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/29/8a/38b19c2aee230427feb2a0d9e0846384a810606bbefb2e9a3db7800f006e/vale-3.29.0.0.tar.gz", hash = "sha256:8456323511bcd45534b173ff1ce3cd7e9670e069b57bfdc40a65db226ddf3271", size = 5926, upload-time = "2026-11-30T08:25:43.818Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/67/e6/e717ffe9eafc17c84e5c7cb0a4a45b65e9e5a3b816245aaffba3123469f3/vale-3.31.0.0.tar.gz", hash = "sha256:156cee1ac5ec3c377d86239aa941c5eb5e9d146dac204933dd6990ae5dda4124", size = 5895, upload-time = "2026-12-14T17:03:05.116Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2a/bf/a6af57c28d0873080498c74c8e61584b89e5326c435ab9ef529892612beb/vale-3.29.0.0-py3-none-any.whl", hash = "sha256:a008349c9036a685c38a6c9e5717cb1f23873bb535e545868a81c2193a685619", size = 6384, upload-time = "2026-11-30T08:25:42.835Z" },
+    { url = "https://files.pythonhosted.org/packages/76/44/a7f59af73e40dbaab74b82279a98e985dfe62ee3a7fd3167e7c23617c775/vale-3.31.0.0-py3-none-any.whl", hash = "sha256:a6b0497a6de9e618049a8a6704033bd209c08b77fd9cdf17a2b8aa3d098b123c", size = 6382, upload-time = "2026-12-14T17:03:04.166Z" },
 ]
 
 [[package]]
