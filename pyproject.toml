@@ -85,14 +85,14 @@ dev = [
     "ruff>=0.16",
     "types-geopandas>=1.1",
     # Exact pin, so the prose check reports the same alerts locally and in CI.
-    "vale==3.29.0.0",
+    "vale==3.31.0.0",
 ]
 # Documentation toolchain. `great-docs` renders the site via Quarto, pinned
 # exactly so local and CI builds render alike. The plotting stack is only needed
 # because the user guide executes its figures at build time.
 docs = [
     "great-docs>=0.18",
-    "quarto-cli==1.11.9",
+    "quarto-cli==1.11.10",
     "matplotlib>=3.11",
     "contextily>=1.7",
 ]
